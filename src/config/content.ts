@@ -15,7 +15,7 @@ export const scenes = [
 export type SceneId = (typeof scenes)[number]['id']
 
 export const boot = {
-  command: 'npm run birthday:maryamou',
+  command: 'node birthday.js',
   lines: [
     { text: 'loading years of friendship', ok: true },
     { text: 'setting theme → blue 💙', ok: true },
@@ -29,6 +29,49 @@ export const boot = {
   sub: 'قديت ليك واحد الحاجة صغيرة، تعبيراً على معزتك عندي… وهادي غير حاجة بسيطة بزاف، حيت نتي كتستاهلي كتر وكتر.',
   cta: 'يلا نحلّو الرسالة',
   ctaCode: 'git checkout surprise',
+}
+
+/** The opening screen: she completes the code, then presses Run. */
+export const unlock = {
+  intro: 'كمّلي الكود، ومن بعد ديري Run',
+  latinHint: 'كتبيها بالحروف اللاتينية',
+  readyText: 'الكود واجد. ديري Run',
+  skip: 'skip →',
+  questions: [
+    {
+      ask: 'شنو سميتك؟',
+      accept: ['maryam'],
+      latinOnly: true,
+      shown: 'maryam',
+      okCode: 'access granted',
+      okText: 'مرحبا مريم',
+      errCode: 'ReferenceError: name is not defined',
+      errText: 'واش نسيتي سميتك؟ 😄',
+      hint: 'كتبي: maryam',
+    },
+    {
+      ask: 'شنو اللون اللي عزيز عليك؟',
+      accept: ['blue', 'bleu', 'azraq', 'azra9', 'zra9', 'zre9', 'أزرق', 'ازرق', 'الأزرق', 'الازرق', 'زرق'],
+      latinOnly: false,
+      shown: 'blue',
+      okCode: 'theme = blue',
+      okText: 'كنت عارفها',
+      errCode: 'TypeError: wrong color',
+      errText: 'لا لا، ماشي هذا 😄',
+      hint: 'كتبي: blue',
+    },
+    {
+      ask: 'واش عندنا نفس النهار ديال عيد الميلاد؟',
+      accept: ['true'],
+      latinOnly: false,
+      shown: 'true',
+      okCode: 'true',
+      okText: 'نفس النهار، واخا ماشي نفس العام',
+      errCode: 'AssertionError: expected true',
+      errText: 'عاودي شوفي مزيان 😄',
+      hint: 'الجواب هو true',
+    },
+  ],
 }
 
 export const readme = {

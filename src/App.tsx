@@ -1,10 +1,12 @@
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { scenes, type SceneId } from './config/content'
 import { useActiveScene } from './hooks/useActiveScene'
 import { ProgressRail } from './components/ProgressRail'
 import { SoundToggle } from './components/SoundToggle'
 import { ForgetMeNot } from './components/Ornaments'
+import { confetti } from './components/confetti'
+import { Unlock } from './scenes/Unlock'
 import { Boot } from './scenes/Boot'
 import { Readme } from './scenes/Readme'
 import { MaryamTs } from './scenes/MaryamTs'
@@ -16,7 +18,9 @@ const ids = scenes.map((s) => s.id)
 const darkScenes: SceneId[] = ['boot', 'maryam', 'wishes', 'cake']
 
 export default function App() {
+  const [unlocked, setUnlocked] = useState(false)
   const [opened, setOpened] = useState(false)
+  const main = useRef<HTMLElement>(null)
   const [curtain, setCurtain] = useState(false)
   const active = useActiveScene(ids) as SceneId
 
@@ -25,6 +29,16 @@ export default function App() {
     document.body.classList.toggle('is-locked', !opened)
     if (!opened) window.scrollTo(0, 0)
   }, [opened])
+
+  // While the code is unsolved, keyboard and screen readers stay on the Unlock screen.
+  useEffect(() => {
+    main.current?.toggleAttribute('inert', !unlocked)
+  }, [unlocked])
+
+  const unlock = () => {
+    setUnlocked(true)
+    window.setTimeout(() => confetti({ count: 150, originY: 0.45 }), 900)
+  }
 
   const goToReadme = () => window.scrollTo({ top: document.getElementById('readme')?.offsetTop ?? 0, behavior: 'instant' })
 
@@ -39,8 +53,8 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <main>
-        <Boot onOpen={open} />
+      <main ref={main}>
+        <Boot ready={unlocked} onOpen={open} />
         <Readme />
         <MaryamTs />
         <Gallery />
@@ -49,7 +63,9 @@ export default function App() {
       </main>
 
       {opened && <ProgressRail active={active} />}
-      <SoundToggle dark={darkScenes.includes(active)} />
+      {unlocked && <SoundToggle dark={darkScenes.includes(active)} />}
+
+      <AnimatePresence>{!unlocked && <Unlock onDone={unlock} />}</AnimatePresence>
 
       {/* gift-opening transition */}
       <AnimatePresence>

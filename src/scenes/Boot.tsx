@@ -1,5 +1,4 @@
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { useEffect, useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
 import { Gift } from 'lucide-react'
 import { boot } from '../config/content'
 import { Bow, ForgetMeNot, Sparkle, Window } from '../components/Ornaments'
@@ -7,40 +6,8 @@ import { Floaters } from '../components/Floaters'
 
 const ease = [0.22, 1, 0.36, 1] as const
 
-function useBootSequence() {
-  const reduce = useReducedMotion()
-  const total = boot.command.length
-  const [typed, setTyped] = useState(0)
-  const [lines, setLines] = useState(0)
-  const [ready, setReady] = useState(false)
-
-  useEffect(() => {
-    if (reduce) {
-      setTyped(total)
-      setLines(boot.lines.length)
-      setReady(true)
-      return
-    }
-    const timers: number[] = []
-    let t = 500
-    for (let i = 1; i <= total; i++) {
-      t += 38 + (i % 5 === 0 ? 40 : 0)
-      timers.push(window.setTimeout(() => setTyped(i), t))
-    }
-    t += 350
-    boot.lines.forEach((_, i) => {
-      t += 420
-      timers.push(window.setTimeout(() => setLines(i + 1), t))
-    })
-    timers.push(window.setTimeout(() => setReady(true), t + 450))
-    return () => timers.forEach(clearTimeout)
-  }, [reduce, total])
-
-  return { typed, lines, ready }
-}
-
-export function Boot({ onOpen }: { onOpen: () => void }) {
-  const { typed, lines, ready } = useBootSequence()
+/** `ready` turns true once she has run the code on the Unlock screen. */
+export function Boot({ ready, onOpen }: { ready: boolean; onOpen: () => void }) {
 
   return (
     <section id="boot" className="relative flex min-h-svh flex-col overflow-hidden bg-night text-pearl">
@@ -65,12 +32,12 @@ export function Boot({ onOpen }: { onOpen: () => void }) {
             <div className="min-h-[188px] p-4 font-mono text-[12.5px] leading-relaxed sm:text-[13px]">
               <p className="text-mist">
                 <span className="text-mint">➜</span> <span className="text-sky">~/maryam</span>{' '}
-                <span className={typed < boot.command.length ? 'caret' : ''}>{boot.command.slice(0, typed)}</span>
+                {boot.command}
               </p>
-              {boot.lines.slice(0, lines).map((l) => (
-                <motion.p key={l.text} initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} className="text-mist/80">
+              {boot.lines.map((l) => (
+                <p key={l.text} className="text-mist/80">
                   <span className="text-mint">✓</span> {l.text}
-                </motion.p>
+                </p>
               ))}
               {ready && (
                 <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-1 text-sky">
